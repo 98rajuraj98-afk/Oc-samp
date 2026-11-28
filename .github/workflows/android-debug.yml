@@ -1,0 +1,36 @@
+name: OC-SAMP Android build (compile test)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout OC-SAMP
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;25.1.8937393" "cmake;3.22.1"
+
+      - name: Build compile-test APK
+        run: ./gradlew --no-daemon assembleDebug -PskipGtasaCheck=true
+
+      - name: Upload compile-test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OC-SAMP-compile-test-APK
+          path: build/app/outputs/apk/debug/samp.apk
+          if-no-files-found: error
+          retention-days: 7
