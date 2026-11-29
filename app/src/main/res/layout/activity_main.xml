@@ -86,6 +86,7 @@
                     android:id="@+id/nav_mods"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/_44sdp"
+                    android:visibility="gone"
                     android:gravity="center"
                     android:orientation="vertical">
 
