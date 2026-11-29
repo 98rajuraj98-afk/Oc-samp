@@ -61,6 +61,7 @@ import com.sampmobile.launcher.ui.LauncherServerDialogs;
 import com.sampmobile.launcher.ui.adapter.PlayersAdapter;
 import com.sampmobile.launcher.ui.adapter.RulesAdapter;
 import com.sampmobile.launcher.ui.adapter.ServerAdapter;
+import com.sampmobile.launcher.ui.fragment.AdminAreaFragment;
 import com.sampmobile.launcher.ui.fragment.ModsManagerFragment;
 import com.sampmobile.launcher.ui.fragment.SettingsPageFragment;
 import com.sampmobile.launcher.ui.widget.GtaTabStrip;
@@ -84,11 +85,13 @@ public class MainActivity extends AppCompatActivity
     private static final int PAGE_SERVERS = 0;
     private static final int PAGE_MODS = 1;
     private static final int PAGE_SETTINGS = 2;
+    private static final int PAGE_ADMIN = 3;
     private static final String STATE_CURRENT_PAGE = "state_current_page";
     private static final String STATE_CURRENT_TAB = "state_current_tab";
 
     private static final String TAG_MODS = "frag_mods";
     private static final String TAG_SETTINGS = "frag_settings";
+    private static final String TAG_ADMIN = "frag_admin";
 
     private static final int[] SERVER_TAB_MODES = {
             ServerAdapter.MODE_FAVORITES,
@@ -574,12 +577,14 @@ public class MainActivity extends AppCompatActivity
         pageViews = new View[]{
                 findViewById(R.id.page_servers),
                 findViewById(R.id.page_mods),
-                findViewById(R.id.page_settings)
+                findViewById(R.id.page_settings),
+                findViewById(R.id.page_admin)
         };
         navItems = new ViewGroup[]{
                 findViewById(R.id.nav_servers),
                 findViewById(R.id.nav_mods),
-                findViewById(R.id.nav_settings)
+                findViewById(R.id.nav_settings),
+                findViewById(R.id.nav_admin)
         };
         navIndicator = findViewById(R.id.nav_indicator);
         for (int i = 0; i < navItems.length; i++) {
@@ -882,20 +887,47 @@ public class MainActivity extends AppCompatActivity
     }
 
     private Fragment ensurePageFragment(int page) {
-        String tag = page == PAGE_MODS ? TAG_MODS : TAG_SETTINGS;
+        String tag;
+        if (page == PAGE_MODS) {
+            tag = TAG_MODS;
+        } else if (page == PAGE_ADMIN) {
+            tag = TAG_ADMIN;
+        } else {
+            tag = TAG_SETTINGS;
+        }
+
         FragmentManager fm = getSupportFragmentManager();
         Fragment frag = fm.findFragmentByTag(tag);
+
         if (frag == null && !fm.isStateSaved()) {
-            frag = page == PAGE_MODS ? new ModsManagerFragment() : new SettingsPageFragment();
+            if (page == PAGE_MODS) {
+                frag = new ModsManagerFragment();
+            } else if (page == PAGE_ADMIN) {
+                frag = new AdminAreaFragment();
+            } else {
+                frag = new SettingsPageFragment();
+            }
+
             if (page == PAGE_SETTINGS && settingsBuilder != null) {
                 ((SettingsPageFragment) frag).setPrebuiltView(settingsBuilder.finish());
                 settingsBuilder = null;
             }
+
+            int containerId;
+            if (page == PAGE_MODS) {
+                containerId = R.id.page_mods;
+            } else if (page == PAGE_ADMIN) {
+                containerId = R.id.page_admin;
+            } else {
+                containerId = R.id.page_settings;
+            }
+
             fm.beginTransaction()
                     .setReorderingAllowed(true)
-                    .add(page == PAGE_MODS ? R.id.page_mods : R.id.page_settings, frag, tag)
+                    .add(containerId, frag, tag)
                     .commitNowAllowingStateLoss();
         }
+
         return frag;
     }
 
@@ -908,6 +940,8 @@ public class MainActivity extends AppCompatActivity
                 ((SettingsPageFragment) frag).onPageShown();
             } else if (frag instanceof ModsManagerFragment) {
                 ((ModsManagerFragment) frag).onPageShown();
+            } else if (frag instanceof AdminAreaFragment) {
+                ((AdminAreaFragment) frag).onPageShown();
             }
         }
 
