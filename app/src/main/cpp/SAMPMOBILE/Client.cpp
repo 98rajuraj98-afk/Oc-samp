@@ -422,6 +422,22 @@ void Client::initialize(const std::string& gameDir, bool offlineMode)
 		return;
 	}
 	spdlog::info("libGTASA.so symbols resolved");
+
+    const char* gtasaPath = GlossGetLibPath(g_saSym->handle);
+    const size_t gtasaSize = GlossGetLibFileSize(g_saSym->handle);
+
+    size_t textureLoadSize = 0;
+    uintptr_t textureLoadAddr = GlossSymbol(
+        g_saSym->handle,
+        "_ZN22TextureDatabaseRuntime4LoadEPKcb21TextureDatabaseFormat",
+        &textureLoadSize
+    );
+
+    spdlog::info("TEXDB_DIAG: Library path: {}", gtasaPath ? gtasaPath : "UNKNOWN");
+    spdlog::info("TEXDB_DIAG: Library size: {}", gtasaSize);
+    spdlog::info("TEXDB_DIAG: Texture loader address: 0x{:X}", textureLoadAddr);
+    spdlog::info("TEXDB_DIAG: Texture loader size: {}", textureLoadSize);
+
 	bootMilestoneFlush();
 
 	char str[100];
